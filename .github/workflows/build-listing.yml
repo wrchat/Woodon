@@ -6,6 +6,9 @@ env:
   
 on: 
   workflow_dispatch:
+  # Pages source is GitHub Actions only. Every main push rebuilds the listing so index.json can never go missing.
+  push:
+    branches: [main]
   workflow_run:
     workflows: [Build Release]
     types:
