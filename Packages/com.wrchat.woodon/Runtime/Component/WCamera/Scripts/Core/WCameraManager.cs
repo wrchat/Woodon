@@ -39,7 +39,7 @@ namespace WRC.Woodon
 			if ((cameraIndex.Value < 0) || (cameraIndex.Value >= cameraDatas.Length))
 				TurnOffCamera();
 			else
-				SetCamera(cameraIndex.Value, isReceiver: true);
+				SetCamera(cameraIndex.Value, false, true) /* alwaysOn: false, isReceiver: true */;
 		}
 
 		private void Update()
