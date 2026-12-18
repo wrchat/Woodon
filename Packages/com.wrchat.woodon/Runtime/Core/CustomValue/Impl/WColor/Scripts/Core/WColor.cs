@@ -44,13 +44,17 @@ namespace WRC.Woodon
 		{
 			WDebugLog(nameof(OnValueChange));
 
+			ApplyColor(_value);
+			SendEvents();
+		}
+
+		private void ApplyColor(Color color)
+		{
 			foreach (MeshRenderer target in targetMeshRenderers)
-				target.material.color = _value;
+				target.material.color = color;
 
 			foreach (Image target in targetImages)
-				target.color = _value;
-
-			SendEvents();
+				target.color = color;
 		}
 
 		// 동기화 값이 이미 정해졌는지 여부 (받았거나, 이 클라이언트가 직접 썼거나)
@@ -62,6 +66,11 @@ namespace WRC.Woodon
 		public override void OnDeserialization()
 		{
 			HasSyncedValue = true;
+
+			// 받은 값이 처음 값과 같으면 FieldChangeCallback 이 불리지 않으므로,
+			// 화면에 임시로 칠한 기본색을 받은 값으로 다시 칠함
+			if (useSync)
+				ApplyColor(_value);
 		}
 
 		private void Start()
@@ -79,11 +88,17 @@ namespace WRC.Woodon
 					// Init 의 기본값 쓰기는 '이미 정해진 값' 으로 치지 않음 (Start 가 더 늦은 다른 컴포넌트가 초기값을 쓸 수 있게)
 					SetValue(DefaultColor, countAsSet: false);
 				}
+				else if (HasSyncedValue)
+				{
+					// 받은 값은 FieldChangeCallback 으로 Value 에 이미 들어와 있으므로 그대로 표시
+					OnValueChange();
+				}
 				else
 				{
-					// 받은 값이 있으면 FieldChangeCallback 으로 Value 에 이미 들어와 있으므로 그대로 표시
-					// 아직 받지 못했으면 받는 순간 FieldChangeCallback 으로 갱신됨
-					OnValueChange();
+					// 아직 받지 못했으면 Value 와 동기화 값은 그대로 두고, 화면에만 기본색을 표시
+					// 값을 받으면 FieldChangeCallback 이나 OnDeserialization 에서 받은 값으로 다시 칠함
+					ApplyColor(DefaultColor);
+					SendEvents();
 				}
 			}
 			else
