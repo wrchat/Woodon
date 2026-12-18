@@ -55,13 +55,32 @@ namespace WRC.Woodon
 			if (seatData != null)
 				seatData.RegisterListener(this, nameof(OnSeatDataChanged), WJsonEvent.OnDeserialization);
 
-			if (Networking.IsMaster)
+			if (Networking.IsMaster && ShouldWriteDefault())
 			{
 				ResetSeat();
 				SerializeData();
 			}
 
 			UpdateSeat();
+		}
+
+		// 대상 플레이어 (WPlayer) 뿐 아니라 seatData 도 이미 받았거나 다른 플레이어가 소유 중이면
+		// 진행 중인 좌석 데이터가 있으므로 Init 에서 초기화하지 않음
+		protected override bool ShouldWriteDefault()
+		{
+			if (base.ShouldWriteDefault() == false)
+				return false;
+
+			if (seatData != null)
+			{
+				if (seatData.HasReceivedSyncedValue)
+					return false;
+
+				if (IsOwner(seatData.gameObject) == false)
+					return false;
+			}
+
+			return true;
 		}
 
 		// 콜백으로 호출 하는 함수라 Public 이여야 합니다.
