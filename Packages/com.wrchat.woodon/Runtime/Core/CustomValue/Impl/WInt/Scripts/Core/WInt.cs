@@ -46,7 +46,7 @@ namespace WRC.Woodon
 		// 동기화 값을 한 번이라도 받았는지 여부
 		// 받은 값이 기본값과 같을 수도 있어서 SyncedValue 로는 판단할 수 없음
 		// (FieldChangeCallback 은 값이 바뀔 때만 불리므로 OnDeserialization 에서 기록)
-		protected bool HasReceivedSyncedValue { get; private set; } = false;
+		public bool HasReceivedSyncedValue { get; private set; } = false;
 
 		// 하위 클래스에서 override 할 때는 base.OnDeserialization() 을 꼭 호출할 것
 		public override void OnDeserialization()
