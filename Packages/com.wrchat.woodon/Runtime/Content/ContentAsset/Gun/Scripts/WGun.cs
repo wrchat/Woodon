@@ -49,11 +49,11 @@ namespace WRC.Woodon
 		}
 
 		// 마스터가 Init 에서 탄약을 가득 채워도 되는지
-		// curAmmo 를 이미 받았거나 다른 플레이어가 소유 중이면, 남은 탄약이 이미 정해진 것이므로 덮어쓰지 않음
+		// curAmmo 가 이미 정해졌거나 (받았거나 직접 썼거나) 다른 플레이어가 소유 중이면, 덮어쓰지 않음
 		// (Start 가 늦게 도는 객체, 값을 받은 뒤 마스터가 된 경우)
 		protected virtual bool ShouldResetAmmo()
 		{
-			if (curAmmo.HasReceivedSyncedValue)
+			if (curAmmo.HasSyncedValue)
 				return false;
 
 			if (IsOwner(curAmmo.gameObject) == false)

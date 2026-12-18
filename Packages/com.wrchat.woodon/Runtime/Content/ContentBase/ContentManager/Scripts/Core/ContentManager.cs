@@ -61,11 +61,11 @@ namespace WRC.Woodon
 		}
 
 		// 마스터가 Init 에서 InitData 로 초기 데이터를 쓰고 직렬화해도 되는지
-		// contentData 를 이미 받았거나 다른 플레이어가 소유 중이면, 진행 중인 데이터가 있으므로 덮어쓰지 않음
+		// contentData 가 이미 정해졌거나 (받았거나 직접 썼거나) 다른 플레이어가 소유 중이면, 진행 중인 데이터가 있으므로 덮어쓰지 않음
 		// (Start 가 늦게 도는 객체, 값을 받은 뒤 마스터가 된 경우)
 		protected virtual bool ShouldInitData()
 		{
-			if (contentData.HasReceivedSyncedValue)
+			if (contentData.HasSyncedValue)
 				return false;
 
 			if (IsOwner(contentData.gameObject) == false)

@@ -55,12 +55,12 @@ namespace WRC.Woodon
 
 		// 동기화 값을 한 번이라도 받았는지 여부
 		// (FieldChangeCallback 은 값이 바뀔 때만 불리므로 OnDeserialization 에서 기록)
-		public bool HasReceivedSyncedValue { get; private set; } = false;
+		public bool HasSyncedValue { get; private set; } = false;
 
 		// 하위 클래스에서 override 할 때는 base.OnDeserialization() 을 꼭 호출할 것
 		public override void OnDeserialization()
 		{
-			HasReceivedSyncedValue = true;
+			HasSyncedValue = true;
 		}
 
 		private void Start()
@@ -71,7 +71,7 @@ namespace WRC.Woodon
 		private void Init()
 		{
 			// 이미 받은 값이 있으면, 마스터라도 기본색으로 바꾸지 않고 받은 값을 그대로 보여줌
-			if (useSync && HasReceivedSyncedValue)
+			if (useSync && HasSyncedValue)
 			{
 				Value = SyncedValue;
 			}

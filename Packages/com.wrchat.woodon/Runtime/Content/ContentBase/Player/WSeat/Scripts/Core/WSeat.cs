@@ -64,7 +64,7 @@ namespace WRC.Woodon
 			UpdateSeat();
 		}
 
-		// 대상 플레이어 (WPlayer) 뿐 아니라 seatData 도 이미 받았거나 다른 플레이어가 소유 중이면
+		// 대상 플레이어 (WPlayer) 뿐 아니라 seatData 도 이미 정해졌거나 (받았거나 직접 썼거나) 다른 플레이어가 소유 중이면
 		// 진행 중인 좌석 데이터가 있으므로 Init 에서 초기화하지 않음
 		protected override bool ShouldWriteDefault()
 		{
@@ -73,7 +73,7 @@ namespace WRC.Woodon
 
 			if (seatData != null)
 			{
-				if (seatData.HasReceivedSyncedValue)
+				if (seatData.HasSyncedValue)
 					return false;
 
 				if (IsOwner(seatData.gameObject) == false)
