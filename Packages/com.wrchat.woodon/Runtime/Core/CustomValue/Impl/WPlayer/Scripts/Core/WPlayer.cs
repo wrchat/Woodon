@@ -43,12 +43,14 @@ namespace WRC.Woodon
 
 		public VRCPlayerApi GetTargetPlayerAPI() => VRCPlayerApi.GetPlayerById(TargetPlayerID);
 
-		public void SetTarget(int id)
+		public void SetTarget(int id, bool countAsSet = true)
 		{
 			WDebugLog($"{nameof(SetTarget)} : {id}");
 
 			SetOwner();
-			HasSyncedValue = true;
+			if (countAsSet)
+				HasSyncedValue = true;
+
 			TargetPlayerID = id;
 			RequestSerialization();
 		}
@@ -64,7 +66,10 @@ namespace WRC.Woodon
 				SetTargetPlayerLocalPlayer();
 		}
 
-		public virtual void ResetTargetPlayer() => SetTarget(UseNone ? NONE_INT : Networking.LocalPlayer.playerId);
+		public virtual void ResetTargetPlayer() => SetTarget(GetDefaultTargetID());
+
+		// ResetTargetPlayer 와 Init 이 함께 쓰는 기본 대상
+		protected virtual int GetDefaultTargetID() => UseNone ? NONE_INT : Networking.LocalPlayer.playerId;
 
 		// ---- ---- ---- ----
 
@@ -88,10 +93,8 @@ namespace WRC.Woodon
 		{
 			if (Networking.IsMaster && ShouldWriteDefault())
 			{
-				ResetTargetPlayer();
-
 				// Init 의 기본값 쓰기는 '이미 정해진 값' 으로 치지 않음 (Start 가 더 늦은 다른 컴포넌트가 초기값을 쓸 수 있게)
-				HasSyncedValue = false;
+				SetTarget(GetDefaultTargetID(), countAsSet: false);
 			}
 		}
 

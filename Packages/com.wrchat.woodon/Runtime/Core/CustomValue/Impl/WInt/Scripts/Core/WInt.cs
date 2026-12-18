@@ -67,10 +67,8 @@ namespace WRC.Woodon
 			{
 				if (Networking.IsMaster && ShouldWriteDefault())
 				{
-					SetValue(DefaultValue);
-
 					// Init 의 기본값 쓰기는 '이미 정해진 값' 으로 치지 않음 (Start 가 더 늦은 다른 컴포넌트가 초기값을 쓸 수 있게)
-					HasSyncedValue = false;
+					SetValue(DefaultValue, countAsSet: false);
 				}
 			}
 			else
@@ -106,7 +104,7 @@ namespace WRC.Woodon
 				SetValue(Value);
 		}
 
-		public void SetValue(int newValue, bool isReceiverContext = false)
+		public void SetValue(int newValue, bool isReceiverContext = false, bool countAsSet = true)
 		{
 			WDebugLog($"{nameof(SetValue)}");
 
@@ -148,7 +146,7 @@ namespace WRC.Woodon
 
 			if (isReceiverContext == false)
 			{
-				if (UseSync)
+				if (UseSync && countAsSet)
 					HasSyncedValue = true;
 
 				if (UseSync && SyncedValue != newValue)
