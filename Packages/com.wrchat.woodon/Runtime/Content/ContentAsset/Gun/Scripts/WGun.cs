@@ -42,10 +42,24 @@ namespace WRC.Woodon
 
 			curAmmo.SetMinMaxValue(0, maxAmmo, shouldRecalculate: false);
 
-			if (Networking.IsMaster)
+			if (Networking.IsMaster && ShouldResetAmmo())
 				curAmmo.SetValue(maxAmmo);
 
 			reloadButton.SetActive((autoReload == false) && (maxAmmo != 0));
+		}
+
+		// 마스터가 Init 에서 탄약을 가득 채워도 되는지
+		// curAmmo 를 이미 받았거나 다른 플레이어가 소유 중이면, 남은 탄약이 이미 정해진 것이므로 덮어쓰지 않음
+		// (Start 가 늦게 도는 객체, 값을 받은 뒤 마스터가 된 경우)
+		protected virtual bool ShouldResetAmmo()
+		{
+			if (curAmmo.HasReceivedSyncedValue)
+				return false;
+
+			if (IsOwner(curAmmo.gameObject) == false)
+				return false;
+
+			return true;
 		}
 
 		private bool _canInteract;
