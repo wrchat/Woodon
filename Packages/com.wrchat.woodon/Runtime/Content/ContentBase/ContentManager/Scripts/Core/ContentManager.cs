@@ -54,10 +54,24 @@ namespace WRC.Woodon
 			for (int i = 0; i < Seats.Length; i++)
 				Seats[i].Init(this, i);
 
-			if (Networking.IsMaster)
+			if (Networking.IsMaster && ShouldInitData())
 			{
 				InitData();
 			}
+		}
+
+		// 마스터가 Init 에서 InitData 로 초기 데이터를 쓰고 직렬화해도 되는지
+		// contentData 를 이미 받았거나 다른 플레이어가 소유 중이면, 진행 중인 데이터가 있으므로 덮어쓰지 않음
+		// (Start 가 늦게 도는 객체, 값을 받은 뒤 마스터가 된 경우)
+		protected virtual bool ShouldInitData()
+		{
+			if (contentData.HasReceivedSyncedValue)
+				return false;
+
+			if (IsOwner(contentData.gameObject) == false)
+				return false;
+
+			return true;
 		}
 
 		protected virtual void InitData()
