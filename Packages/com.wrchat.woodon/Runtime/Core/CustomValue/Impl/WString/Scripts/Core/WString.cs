@@ -76,7 +76,7 @@ namespace WRC.Woodon
 					if (useDefault && ShouldWriteDefault())
 					{
 						// Init 의 기본값 쓰기는 '이미 정해진 값' 으로 치지 않음 (Start 가 더 늦은 다른 컴포넌트가 초기값을 쓸 수 있게)
-						SetValue(DefaultString, countAsSet: false);
+						SetValue(DefaultString, false, false); // isReceiver: false, countAsSet: false
 					}
 				}
 			}
