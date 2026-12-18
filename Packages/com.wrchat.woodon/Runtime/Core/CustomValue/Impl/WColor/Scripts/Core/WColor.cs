@@ -53,8 +53,9 @@ namespace WRC.Woodon
 			SendEvents();
 		}
 
-		// 동기화 값을 한 번이라도 받았는지 여부
-		// (FieldChangeCallback 은 값이 바뀔 때만 불리므로 OnDeserialization 에서 기록)
+		// 동기화 값이 이미 정해졌는지 여부 (받았거나, 이 클라이언트가 직접 썼거나)
+		// 받은 값이 기본값과 같을 수도 있어서 SyncedValue 로는 판단할 수 없음
+		// (FieldChangeCallback 은 값이 바뀔 때만 불리므로 OnDeserialization 과 SetValue 에서 기록)
 		public bool HasSyncedValue { get; private set; } = false;
 
 		// 하위 클래스에서 override 할 때는 base.OnDeserialization() 을 꼭 호출할 것
@@ -70,26 +71,47 @@ namespace WRC.Woodon
 
 		private void Init()
 		{
-			// 이미 받은 값이 있으면, 마스터라도 기본색으로 바꾸지 않고 받은 값을 그대로 보여줌
-			if (useSync && HasSyncedValue)
+			if (useSync)
 			{
-				Value = SyncedValue;
-			}
-			else if (Networking.IsMaster)
-			{
-				Value = DefaultColor;
-				RequestSerialization();
+				// 새 인스턴스의 첫 마스터만 기본색을 동기화 값에 실제로 쓰고 직렬화
+				if (Networking.IsMaster && ShouldWriteDefault())
+				{
+					SetValue(DefaultColor);
+				}
+				else
+				{
+					// 받은 값이 있으면 FieldChangeCallback 으로 Value 에 이미 들어와 있으므로 그대로 표시
+					// 아직 받지 못했으면 받는 순간 FieldChangeCallback 으로 갱신됨
+					OnValueChange();
+				}
 			}
 			else
 			{
-				OnValueChange();
+				SetValue(DefaultColor);
 			}
+		}
+
+		// 동기화 사용 시, 마스터가 Init 에서 기본색을 써도 되는지
+		// 동기화 값이 이미 정해졌거나 (받았거나 직접 썼거나) 다른 플레이어가 소유 중이면, 덮어쓰지 않음
+		// (Start 가 늦게 도는 객체, 값을 받은 뒤 마스터가 된 경우)
+		protected virtual bool ShouldWriteDefault()
+		{
+			if (HasSyncedValue)
+				return false;
+
+			if (IsOwner() == false)
+				return false;
+
+			return true;
 		}
 
 		public void SetValue(Color newValue, bool isReciever = false)
 		{
 			if (isReciever == false)
 			{
+				if (useSync)
+					HasSyncedValue = true;
+
 				if (useSync && SyncedValue != newValue)
 				{
 					SetOwner();
