@@ -43,12 +43,15 @@ namespace WRC.Woodon
 
 		public VRCPlayerApi GetTargetPlayerAPI() => VRCPlayerApi.GetPlayerById(TargetPlayerID);
 
-		public void SetTarget(int id, bool countAsSet = true)
+		public void SetTarget(int id)
 		{
+			bool isWritingDefault = _isWritingDefault;
+			_isWritingDefault = false;
+
 			WDebugLog($"{nameof(SetTarget)} : {id}");
 
 			SetOwner();
-			if (countAsSet)
+			if (isWritingDefault == false)
 				HasSyncedValue = true;
 
 			TargetPlayerID = id;
@@ -66,10 +69,7 @@ namespace WRC.Woodon
 				SetTargetPlayerLocalPlayer();
 		}
 
-		public virtual void ResetTargetPlayer() => SetTarget(GetDefaultTargetID());
-
-		// ResetTargetPlayer 와 Init 이 함께 쓰는 기본 대상
-		protected virtual int GetDefaultTargetID() => UseNone ? NONE_INT : Networking.LocalPlayer.playerId;
+		public virtual void ResetTargetPlayer() => SetTarget(UseNone ? NONE_INT : Networking.LocalPlayer.playerId);
 
 		// ---- ---- ---- ----
 
@@ -77,6 +77,10 @@ namespace WRC.Woodon
 		// 받은 대상이 NONE_INT 일 수도 있어서 TargetPlayerID 로는 판단할 수 없음
 		// (FieldChangeCallback 은 값이 바뀔 때만 불리므로 OnDeserialization 과 SetTarget 에서 기록)
 		public bool HasSyncedValue { get; private set; } = false;
+
+		// Init 의 기본값 쓰기 한 번만 '이미 정해진 값' 으로 치지 않기 위한 표시. SetTarget 이 시작할 때 읽고 바로 끔
+		// (ResetTargetPlayer 를 override 한 하위 클래스가 Init 에서도 그대로 불리도록 필드로 둠)
+		private bool _isWritingDefault = false;
 
 		// 하위 클래스에서 override 할 때는 base.OnDeserialization() 을 꼭 호출할 것
 		public override void OnDeserialization()
@@ -94,7 +98,9 @@ namespace WRC.Woodon
 			if (Networking.IsMaster && ShouldWriteDefault())
 			{
 				// Init 의 기본값 쓰기는 '이미 정해진 값' 으로 치지 않음 (Start 가 더 늦은 다른 컴포넌트가 초기값을 쓸 수 있게)
-				SetTarget(GetDefaultTargetID(), false); // countAsSet: false
+				_isWritingDefault = true;
+				ResetTargetPlayer();
+				_isWritingDefault = false;
 			}
 		}
 
